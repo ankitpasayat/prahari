@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Generated outputs (rebuild with analyze.py / export_dashboard.py)
+change.geojson
+webapp/land-watch/src/data.ts
+
+# Server runtime state (alert lifecycle; reseeds on startup)
+platform_state.db
+
+# Test caches
+.pytest_cache/
