@@ -131,6 +131,8 @@ of built.
 
 ## Data & licences
 
+- Code: [MIT](LICENSE.md).
 - Embeddings: [Clay v1.5](https://clay-foundation.github.io/model/) Sentinel-2
-  L2A, published openly by LGND on Source Cooperative under **CC-BY 4.0**.
+  L2A, published openly by LGND on Source Cooperative under **CC-BY 4.0** —
+  this covers `embeddings.duckdb` and the data derived from it.
 - Type: IBM Plex (embedded subsets), SIL Open Font License.
