@@ -1,24 +1,26 @@
 # Prahari — land-change monitoring from satellite embeddings
 
-**Prahari** (प्रहरी, *sentinel*) detects where the ground changed across an Indian
-region — new construction, land clearing, encroachment — without downloading a
-single satellite image. It compares open **geo-embedding vectors** between two
-annual Sentinel-2 survey snapshots: a grid cell whose 1024-dimensional embedding
-moved far in vector space changed on the ground. No labels, no model training,
-no GPUs — one cosine distance per cell, and cosine similarity to sweep the
-region for look-alikes of anything you find.
+**Prahari** (प्रहरी, *sentinel*) finds where the ground changed across an Indian
+region — new construction, land clearing, encroachment — without downloading
+any satellite imagery. It works on open **geo-embedding vectors** instead: each
+2560 m grid cell has a 1024-dimensional embedding per annual Sentinel-2
+snapshot, and a cell whose embedding moved far between 2024 and 2025 changed on
+the ground. Change detection is one cosine distance per cell; similarity search
+(cosine again) then sweeps the region for look-alikes of anything you find. No
+labels, no training, no GPUs.
 
-The dashboard is styled as a **Survey of India toposheet plate**, with a
-first-class day/night mode:
+The UI borrows the look of a Survey of India toposheet, and has day and night
+themes:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-night.png">
   <img alt="Prahari Register of Changes — 192 cells over the Bengaluru North-East quadrant, flagged cells marked for inspection" src="docs/screenshots/dashboard-day.png">
 </picture>
 
-Selecting a flagged cell opens its record; **find similar** ranks every other
-cell in the quadrant by cosine similarity and marks the top matches on the
-plate — "show me everywhere else that looks like this":
+Selecting a flagged cell opens its record, and **find similar** ranks every
+other cell in the quadrant by cosine similarity and marks the top matches on
+the plate — useful for finding more of whatever you just spotted (more new
+construction, more cleared land):
 
 ![Similarity sweep — cell record for the top-ranked change with its ten nearest neighbours in embedding space](docs/screenshots/similarity-sweep.png)
 
@@ -43,12 +45,12 @@ flowchart LR
   embeddings; cells beyond +2σ of the AOI mean are flagged for inspection.
 - **Similarity search** — cosine similarity between one cell and every other
   cell in the same snapshot, served live by the API.
-- **Alert workflow** — flagged cells carry an acknowledge lifecycle persisted
-  server-side, the seed of the future alerts service.
-- **Offline-first** — the frontend consumes the live API but falls back to a
-  baked data snapshot (footer shows `LIVE API` vs `OFFLINE SNAPSHOT`), so
-  `npm run build` emits a single self-contained `dist/index.html` that opens
-  from a file share with no server at all.
+- **Alert workflow** — flagged cells can be acknowledged; the state is
+  persisted server-side in SQLite.
+- **Offline fallback** — the frontend uses the live API when it can reach one
+  and otherwise falls back to a baked data snapshot (the footer shows
+  `LIVE API` or `OFFLINE SNAPSHOT`), so `npm run build` produces a single
+  self-contained `dist/index.html` that works with no server at all.
 
 ## API
 
@@ -76,7 +78,7 @@ One FastAPI gateway (`server/main.py`), service-per-module, OpenAPI docs at `/do
 ├─ webapp/                 micro frontends — one app per product
 │  └─ land-watch/          Register of Changes console (React 19 + TS + Vite)
 ├─ tests/                  pytest: export math + API contract (vitest suite lives in the webapp)
-└─ ARCHITECTURE.md         service boundaries and the trigger that extracts each one
+└─ ARCHITECTURE.md         service boundaries; when each piece becomes its own deployment
 ```
 
 ## Run it
@@ -108,21 +110,24 @@ cd webapp/land-watch && npm run build    # typecheck + single-file offline bundl
 
 ## Status & background
 
-This is a **proof of concept** built to pressure-test a venture idea: an
-India-sovereign geo-embeddings analytics platform, timed against India's
-data-residency rules and the upcoming private national EO constellation. The
-thinking is in the repo:
+This is a proof of concept for a startup idea I was exploring: a geo-embeddings
+analytics platform hosted in India, built around the 2021 geospatial
+data-residency rules and the private national EO constellation now under
+construction. The research ended up talking me out of the original pitch (the
+market is smaller than it looks and the regulatory moat is weaker than it
+reads), but all the notes are in the repo:
 
-- [NOTES.md](NOTES.md) — the venture concept, the landscape (LGND, AlphaEarth),
-  and why the pure vector-DB play is dead
-- [RESEARCH.md](RESEARCH.md) — adversarially-verified viability research; the
-  verdict (no-go as pitched, conditional go on a narrower wedge) and why
-- [ARCHITECTURE.md](ARCHITECTURE.md) — the ten-product platform map, and the
-  explicit trigger each microservice must hit before it's allowed to exist
+- [NOTES.md](NOTES.md) — the concept, the landscape (LGND, Google AlphaEarth),
+  and why a plain vector-DB product no longer makes sense
+- [RESEARCH.md](RESEARCH.md) — viability research with sources. Short version:
+  not viable as originally pitched, possibly viable as something narrower
+- [ARCHITECTURE.md](ARCHITECTURE.md) — where the service boundaries would be if
+  this grew into a real platform, and what has to happen before each one gets
+  split out
 
-Everything runs local-first — DuckDB for vectors, SQLite for workflow state —
-with the seams (Postgres + pgvector, extracted services) documented rather than
-built, deliberately.
+Everything runs locally: DuckDB for the vectors, SQLite for workflow state. The
+Postgres + pgvector migration path is written down in ARCHITECTURE.md instead
+of built.
 
 ## Data & licences
 
