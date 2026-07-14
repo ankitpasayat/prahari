@@ -1,5 +1,9 @@
 # Prahari — land-change monitoring from satellite embeddings
 
+[![CI](https://github.com/ankitpasayat/prahari/actions/workflows/ci.yml/badge.svg)](https://github.com/ankitpasayat/prahari/actions/workflows/ci.yml)
+
+**[Live demo →](https://ankitpasayat.github.io/prahari/)** (runs entirely in your browser — the offline build with the baked snapshot)
+
 **Prahari** (प्रहरी, *sentinel*) finds where the ground changed across an Indian
 region — new construction, land clearing, encroachment — without downloading
 any satellite imagery. It works on open **geo-embedding vectors** instead: each
@@ -22,7 +26,7 @@ other cell in the quadrant by cosine similarity and marks the top matches on
 the plate — useful for finding more of whatever you just spotted (more new
 construction, more cleared land):
 
-![Similarity sweep — cell record for the top-ranked change with its ten nearest neighbours in embedding space](docs/screenshots/similarity-sweep.png)
+![Selecting the top-ranked change and sweeping the quadrant for its nearest neighbours in embedding space](docs/demo.gif)
 
 ## How it works
 

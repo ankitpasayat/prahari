@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run pytest
+
+  webapp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run python -m pipeline.export_dashboard
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: webapp/land-watch/package-lock.json
+      - run: npm ci
+        working-directory: webapp/land-watch
+      - run: npm test
+        working-directory: webapp/land-watch
+      - run: npm run build
+        working-directory: webapp/land-watch
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: webapp/land-watch/dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: webapp
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
