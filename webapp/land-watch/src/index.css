@@ -144,3 +144,8 @@ button:focus-visible,a:focus-visible,tr:focus-visible{outline:2px solid var(--re
 .tp2-table tbody tr{cursor:pointer}
 .tp2-table tbody tr:hover td{background:var(--sidehl)}
 .tp2-table tbody tr.sel td{background:var(--sidehl); border-top:1px solid var(--ink); border-bottom:1px solid var(--ink)}
+
+/* Theme flip: full-page cross-fade via the View Transitions API (App.tsx wraps
+   the mode switch in startViewTransition). Unsupported browsers switch instantly. */
+::view-transition-old(root),
+::view-transition-new(root){animation-duration:.71s; animation-timing-function:cubic-bezier(.4,0,.2,1)}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { Data } from './types'
 import { AOI_ID, ackAlert, type AlertRow } from './api'
 import { derive } from './lib'
@@ -10,6 +11,13 @@ import { TrendChart, HistChart } from './components/Charts'
 import { Schedule } from './components/Schedule'
 
 type Mode = 'auto' | 'day' | 'night'
+
+function applyTheme(mode: Mode) {
+  const root = document.documentElement
+  if (mode === 'day') root.setAttribute('data-theme', 'light')
+  else if (mode === 'night') root.setAttribute('data-theme', 'dark')
+  else root.removeAttribute('data-theme')
+}
 
 function initialMode(): Mode {
   const q = new URLSearchParams(window.location.search).get('theme')
@@ -49,12 +57,19 @@ export default function App({ data, live = false, initialAlerts = {} }: AppProps
   const [mode, setMode] = useState<Mode>(initialMode)
 
   useEffect(() => {
-    const root = document.documentElement
-    if (mode === 'day') root.setAttribute('data-theme', 'light')
-    else if (mode === 'night') root.setAttribute('data-theme', 'dark')
-    else root.removeAttribute('data-theme')
+    applyTheme(mode)
     try { localStorage.setItem('prahari-theme', mode) } catch { /* private mode */ }
   }, [mode])
+
+  // Full-page cross-fade keeps the whole plate in sync during a theme flip;
+  // unsupported browsers and reduced-motion users switch instantly.
+  const switchMode = (m: Mode) => {
+    const apply = () => { flushSync(() => setMode(m)); applyTheme(m) }
+    const svt = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (typeof svt === 'function' && !reduceMotion) svt.call(document, apply)
+    else apply()
+  }
 
   const select = (i: number) => { setSel(i); setSimOn(false) }
 
@@ -74,7 +89,7 @@ export default function App({ data, live = false, initialAlerts = {} }: AppProps
               <div className="tp2-tbright">
                 <div className="tp2-modes" role="group" aria-label="Plate theme">
                   {(['auto', 'day', 'night'] as const).map(m => (
-                    <button key={m} className="tp2-mode" aria-pressed={mode === m} onClick={() => setMode(m)}>
+                    <button key={m} className="tp2-mode" aria-pressed={mode === m} onClick={() => switchMode(m)}>
                       {m.toUpperCase()}
                     </button>
                   ))}
